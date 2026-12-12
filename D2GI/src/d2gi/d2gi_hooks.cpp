@@ -5,14 +5,15 @@
 #include "d2gi.h"
 #include "d2gi_device.h"
 #include "d2gi_hooks.h"
-#include "d2gi_config.h"
 #include "d2gi_game_classes.h"
+#include "d2gi/string/operator.h"
+#include "d2gi/file/image_format.h"
+#include "d2gi/configuration/configuration.h"
 
 #include "Utils/HookEach.hpp"
 #include "Utils/MemoryMgr.h"
 #include "Utils/Patterns.h"
 
-#include "../common/DelimStringReader.hpp"
 #include "CPatch/CPatch.h"
 
 // Normally a bad practice, but wincodec.h expects some D3D9 types in the global scope, so provide them.
@@ -29,7 +30,13 @@ using namespace D3D9;
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
+using std::string;
+using std::vector;
+using StringOperator = d2gi::string::Operator;
+using d2gi::file::ImageFormat;
+using d2gi::configuration::Configuration;
 
 void (__thiscall *D2GIHookInjector::m_origSetupTransform)(void* pThis, MAT3X4* pmView, MAT3X4* pmProj);
 D3D7::IDirect3DDevice7** D2GIHookInjector::m_deviceAddress;
@@ -197,21 +204,23 @@ void __cdecl D2GIHookInjector::WriteScreenshotFunc(void *a2)
 		buffer = backbuffer;
 	}
 
-	CreateDirectoryW(D2GIConfig::GetScreenshotsPath(), nullptr);
+	auto& settings = pD2GI->GetConfiguration().GetScreenshotsSettings();
+
+	CreateDirectory(StringOperator::ConvertToTstring(settings.save_path).data(), nullptr);
 
 	const wchar_t* extension;
 	const GUID* imageContainerFormat;
-	switch (D2GIConfig::GetScreenshotsFormat())
+	switch (settings.format)
 	{
-	case IMG_FORMAT::IMG_PNG:
+	case ImageFormat::Png:
 		extension = L"png";
 		imageContainerFormat = &GUID_ContainerFormatPng;
 		break;
-	case IMG_FORMAT::IMG_JPG:
+	case ImageFormat::Jpeg:
 		extension = L"jpg";
 		imageContainerFormat = &GUID_ContainerFormatJpeg;
 		break;
-	case IMG_FORMAT::IMG_BMP:
+	case ImageFormat::Bmp:
 	default:
 		extension = L"bmp";
 		imageContainerFormat = &GUID_ContainerFormatBmp;
@@ -222,7 +231,7 @@ void __cdecl D2GIHookInjector::WriteScreenshotFunc(void *a2)
 	GetLocalTime(&systemTime);
 
 	wchar_t screenshot_path[MAX_PATH];
-	swprintf_s(screenshot_path, L"%ls\\ddphoto_%u-%02u-%02u_%02u-%02u-%02u.%ls", D2GIConfig::GetScreenshotsPath(),
+	swprintf_s(screenshot_path, L"%ls\\ddphoto_%u-%02u-%02u_%02u-%02u-%02u.%ls", StringOperator::ConvertToWstring(settings.save_path).c_str(),
 		systemTime.wYear, systemTime.wMonth, systemTime.wDay, systemTime.wHour, systemTime.wMinute, systemTime.wSecond, extension);
 
 	if (SUCCEEDED(DirectX::SaveWICTextureToFile(buffer.Get(), *imageContainerFormat, screenshot_path)))
@@ -506,7 +515,7 @@ void D2GIHookInjector::OnInitClusters() {
 }
 
 //Interface main injection code
-void D2GIHookInjector::InjectInterfacePatch(bool use_mirrors_fix) try {
+void D2GIHookInjector::InjectInterfacePatch(bool use_mirrors_fix, unsigned int video_width, unsigned int video_height) try {
 	// How it works:
 	// 1. The screen resolution set by D2GI is checked; if the resolution is less than 1280x720 or 4:3,
 	// then the then the hook injection will be aborted.
@@ -534,8 +543,8 @@ void D2GIHookInjector::InjectInterfacePatch(bool use_mirrors_fix) try {
 
 
 	//1) Check resolution
-	m_dwWinResX = D2GIConfig::GetVideoWidth();
-	m_dwWinResY = D2GIConfig::GetVideoHeight();
+	m_dwWinResX = video_width;
+	m_dwWinResY = video_height;
 
 	m_dwUIResX = m_dwWinResX;
 	m_dwUIResY = m_dwWinResY;
@@ -668,68 +677,48 @@ namespace RaindropsFix
 // ======= Texture UV addressing mode overrides =======
 namespace TextureUVFixes
 {
-	static std::string WcharToUTF8(std::wstring_view str)
-	{
-		std::string result;
-
-		const int count = WideCharToMultiByte(CP_UTF8, 0, str.data(), str.size(), nullptr, 0, nullptr, nullptr);
-		if (count != 0)
-		{
-			result.resize(count);
-			WideCharToMultiByte(CP_UTF8, 0, str.data(), str.size(), result.data(), count, nullptr, nullptr);
-		}
-
-		return result;
-	}
-
 	static std::map<std::string, std::pair<D3D9::D3DTEXTUREADDRESS, D3D9::D3DTEXTUREADDRESS>, std::less<>> s_UVOverrides;
-	static bool LoadOverridesData()
+	static bool LoadOverridesData(const vector<string>& overrides)
 	{
 		bool bHasOverrides = false;
 
-		constexpr size_t SCRATCH_PAD_SIZE = 32767;
-		WideDelimStringReader reader(SCRATCH_PAD_SIZE);
-		GetPrivateProfileSection(TEXT("TEXTUREUVOVERRIDES"), reader.PutBuffer(), reader.GetSize(), D2GIConfig::GetConfigFilePath().c_str());
-
-		auto StringToTextureAddress = [](const TCHAR* str)
+		auto StringToTextureAddress = [](const char* str)
 			{
-				if (_tcsicmp(str, TEXT("WRAP")) == 0)
+				if (_stricmp(str, "WRAP") == 0)
 				{
 					return D3D9::D3DTADDRESS_WRAP;
 				}
-				if (_tcsicmp(str, TEXT("CLAMP")) == 0)
+				if (_stricmp(str, "CLAMP") == 0)
 				{
 					return D3D9::D3DTADDRESS_CLAMP;
 				}
-				if (_tcsicmp(str, TEXT("MIRROR")) == 0)
+				if (_stricmp(str, "MIRROR") == 0)
 				{
 					return D3D9::D3DTADDRESS_MIRROR;
 				}
 				return D3D9::D3DTEXTUREADDRESS(0); // Invalid enum value
 			};
 
-		size_t strLength = 0;
-		while (const TCHAR* str = reader.GetString(&strLength))
-		{
+		for (auto& row : overrides) {
 			// Each line should have a format of texName, addressU, addressV
-			std::unique_ptr<TCHAR[]> line(_tcsdup(str));
+			std::unique_ptr<char[]> line(_strdup(row.c_str()));
 
-			const TCHAR* separators = TEXT(" ,\t\n");
-			TCHAR* context = nullptr;
+			const char* separators = " ,\t\n";
+			char* context = nullptr;
 
-			TCHAR* texName = _tcstok_s(line.get(), separators, &context);
-			const TCHAR* addressUStr = _tcstok_s(nullptr, separators, &context);
-			const TCHAR* addressVStr = _tcstok_s(nullptr, separators, &context);
+			char* texName = strtok_s(line.get(), separators, &context);
+			const char* addressUStr = strtok_s(nullptr, separators, &context);
+			const char* addressVStr = strtok_s(nullptr, separators, &context);
 			if (texName == nullptr || addressUStr == nullptr || addressVStr == nullptr)
 			{
 				continue;
 			}
 
 			// Convert the texture name to lowercase
-			TCHAR* texCh = texName;
+			char* texCh = texName;
 			while (*texCh != '\0')
 			{
-				*texCh = _totlower(*texCh);
+				*texCh = tolower(*texCh);
 				texCh++;
 			}
 
@@ -737,7 +726,7 @@ namespace TextureUVFixes
 			const D3D9::D3DTEXTUREADDRESS addressV = StringToTextureAddress(addressVStr);
 			if (addressU != D3D9::D3DTEXTUREADDRESS(0) && addressV != D3D9::D3DTEXTUREADDRESS(0))
 			{
-				s_UVOverrides.try_emplace(WcharToUTF8(texName), addressU, addressV);
+				s_UVOverrides.try_emplace(string(texName), addressU, addressV);
 				bHasOverrides = true;
 			}
 		}
@@ -994,7 +983,8 @@ namespace BridgeLightingFix
 
 		if (result != nullptr)
 		{
-			const float scaledPointSize = D2GIHookInjector::ObtainD2GI()->GetForcedHeight() / 480.0f; // Keep constant size relative to the lowest base resolution
+			// Keep constant size relative to the lowest base resolution
+			const float scaledPointSize = D2GIHookInjector::ObtainD2GI()->GetConfiguration().GetVideoSettings().height / 480.0f;
 
 			D3D7::D3DLVERTEX* verts = static_cast<D3D7::D3DLVERTEX*>(result);
 			const size_t numVerts = size / sizeof(*verts);
@@ -1015,7 +1005,7 @@ namespace BridgeLightingFix
 	}
 }
 
-void D2GIHookInjector::InjectHooks(const HookOptions& options)
+void D2GIHookInjector::InjectHooks(Configuration& configuration)
 {
 	m_dwGameVersion = DetectD2Version();
 
@@ -1031,7 +1021,9 @@ void D2GIHookInjector::InjectHooks(const HookOptions& options)
 		m_dwGameVersion = 80;
 	}
 
-	if (!options.m_bEnableHooks) {
+	auto& settings = configuration.GetHooksSettings();
+
+	if (!settings.are_hooks_enabled) {
 		Logger::Log(TEXT("Hook injection is not enabled."));
 		return;
 	}
@@ -1110,7 +1102,8 @@ void D2GIHookInjector::InjectHooks(const HookOptions& options)
 		FACADE_SET_MEMBER_OFFSET(D3DRenderDataFacade, m_currentGameModule, *get_pattern<uint32_t>("8B 81 ? ? ? ? 85 C0 74 ? 8B 80 ? ? ? ? 85 C0 74 ? 51", 2));
 		FACADE_SET_MEMBER_OFFSET(GameModuleFacade, m_name, *get_pattern<uint8_t>("8B 46 ? 85 C0 74 ? 50 E8 ? ? ? ? 83 C4 ? 8B 46 ? 85 C0 74 ? 8B 48", 2));
 
-		if (LoadOverridesData()) {
+		auto& textures_settings = configuration.GetTextureSettings();
+		if (LoadOverridesData(textures_settings.texture_addressing_overrides)) {
 			HookEach_OverrideUV(setup_materials_with_blending, InterceptCall);
 			Logger::Log(TEXT("Texture addressing overrides injected"));
 		} else {
@@ -1122,7 +1115,7 @@ void D2GIHookInjector::InjectHooks(const HookOptions& options)
 
 
 	// Undo patch 8.2's single core affinity changes
-	if (options.m_bEnableAffinityHooks) try {
+	if (settings.is_affinity_hook_enabled) try {
 		auto set_process_affinity_mark = get_pattern("50 FF 15 ? ? ? ? B8 01 00 00 00 C3", 3);
 
 		Patch(set_process_affinity_mark, &AffinityChanges::pSetProcessAffinityMask_NOP);
@@ -1374,8 +1367,9 @@ void D2GIHookInjector::InjectHooks(const HookOptions& options)
 	if (m_dwGameVersion > 60) {
 		D2GIHookInjector::InjectScreenshotsPatch();
 
-		if (options.m_bEnableUIHooks && bHasMenuGraphics && bHasBlockObserver) {
-			D2GIHookInjector::InjectInterfacePatch(options.m_bEnableMirrorsHooks);
+		auto& video_settings = configuration.GetVideoSettings();
+		if (settings.are_ui_hooks_enabled && bHasMenuGraphics && bHasBlockObserver) {
+			D2GIHookInjector::InjectInterfacePatch(settings.are_mirrors_hooks_enabled, video_settings.width, video_settings.height);
 		}
 	} else {
 		Logger::Log(TEXT("Interface and screenshot hooks don't support this version of the game."));

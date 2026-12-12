@@ -1,5 +1,4 @@
 
-#define INITGUID
 #include "d2gi_enums.h"
 
 

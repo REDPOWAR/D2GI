@@ -36,11 +36,11 @@
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <Import Project="defs.props" />
+    <Import Project="d2gi.props" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <Import Project="defs.props" />
+    <Import Project="d2gi.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -58,12 +58,14 @@
       <SDLCheck>false</SDLCheck>
       <ConformanceMode>false</ConformanceMode>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
-      <PreprocessorDefinitions>_CRT_NON_CONFORMING_SWPRINTFS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>D2GI_LOADER_CODE;ISOLATION_AWARE_ENABLED=1;INITGUID;_CRT_NON_CONFORMING_SWPRINTFS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/Zc:threadSafeInit- %(AdditionalOptions)</AdditionalOptions>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)res</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <ModuleDefinitionFile>d2gi.def</ModuleDefinitionFile>
+      <AdditionalDependencies>uxtheme.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PreBuildEvent />
     <PostBuildEvent>
@@ -74,6 +76,7 @@
       <HeaderFileOutput>%(RelativeDir)\%(Filename).h</HeaderFileOutput>
       <ObjectFileOutput />
     </FxCompile>
+    <Manifest />
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -84,14 +87,16 @@
       <SDLCheck>false</SDLCheck>
       <ConformanceMode>false</ConformanceMode>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <PreprocessorDefinitions>_CRT_NON_CONFORMING_SWPRINTFS;_CRT_SECURE_NO_WARNINGS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>D2GI_LOADER_CODE;ISOLATION_AWARE_ENABLED=1;INITGUID;_CRT_NON_CONFORMING_SWPRINTFS;_CRT_SECURE_NO_WARNINGS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/Zc:threadSafeInit- %(AdditionalOptions)</AdditionalOptions>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)res</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <ModuleDefinitionFile>d2gi.def</ModuleDefinitionFile>
+      <AdditionalDependencies>uxtheme.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PreBuildEvent />
     <PostBuildEvent>
@@ -102,21 +107,31 @@
       <HeaderFileOutput>%(RelativeDir)\%(Filename).h</HeaderFileOutput>
       <ObjectFileOutput />
     </FxCompile>
+    <Manifest />
   </ItemDefinitionGroup>
   <ItemGroup>
     <None Include="d2gi.def" />
     <None Include="d2gi.ini" />
-    <None Include="defs.props" />
+    <None Include="d2gi.props" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\common\dir.cpp" />
     <ClCompile Include="src\common\logger.cpp" />
     <ClCompile Include="src\common\utils.cpp" />
+    <ClCompile Include="src\d2gi\configuration\capability_synchronizer.cpp" />
+    <ClCompile Include="src\d2gi\configuration\configuration.cpp" />
+    <ClCompile Include="src\d2gi\configuration\dialog\about_info.cpp" />
+    <ClCompile Include="src\d2gi\configuration\dialog\dialog.cpp" />
+    <ClCompile Include="src\d2gi\configuration\dialog\screenshots_settings.cpp" />
+    <ClCompile Include="src\d2gi\configuration\dialog\string_registry.cpp" />
+    <ClCompile Include="src\d2gi\configuration\dialog\tab.cpp" />
+    <ClCompile Include="src\d2gi\configuration\dialog\textures_settings.cpp" />
+    <ClCompile Include="src\d2gi\configuration\dialog\video_settings.cpp" />
+    <ClCompile Include="src\d2gi\configuration\dialog\hooks_settings.cpp" />
     <ClCompile Include="src\d2gi\d2gi.cpp" />
     <ClCompile Include="src\d2gi\d2gi_backbuf_surf.cpp" />
     <ClCompile Include="src\d2gi\d2gi_blitter.cpp" />
     <ClCompile Include="src\d2gi\d2gi_common.cpp" />
-    <ClCompile Include="src\d2gi\d2gi_config.cpp" />
     <ClCompile Include="src\d2gi\d2gi_container.cpp" />
     <ClCompile Include="src\d2gi\d2gi_ddraw.cpp" />
     <ClCompile Include="src\d2gi\d2gi_device.cpp">
@@ -138,7 +153,10 @@
     <ClCompile Include="src\d2gi\d2gi_texture.cpp" />
     <ClCompile Include="src\d2gi\d2gi_vb_container.cpp" />
     <ClCompile Include="src\d2gi\d2gi_zbuf_surf.cpp" />
+    <ClCompile Include="src\d2gi\file\path_resolver.cpp" />
+    <ClCompile Include="src\d2gi\launcher.cpp" />
     <ClCompile Include="src\d2gi\ScreenGrab\ScreenGrab9.cpp" />
+    <ClCompile Include="src\d2gi\string\operator.cpp" />
     <ClCompile Include="src\d2gi\Utils\Patterns.cpp" />
     <ClCompile Include="src\d3d\d3d_device.cpp" />
     <ClCompile Include="src\d3d\d3d_direct3d.cpp" />
@@ -148,6 +166,7 @@
     <ClCompile Include="src\main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="res\d2gi.h" />
     <ClInclude Include="src\common\common.h" />
     <ClInclude Include="src\common\d3d7.h" />
     <ClInclude Include="src\common\d3d9.h" />
@@ -157,6 +176,16 @@
     <ClInclude Include="src\common\logger.h" />
     <ClInclude Include="src\common\m3x4.h" />
     <ClInclude Include="src\common\utils.h" />
+    <ClInclude Include="src\d2gi\configuration\capability_synchronizer.h" />
+    <ClInclude Include="src\d2gi\configuration\configuration.h" />
+    <ClInclude Include="src\d2gi\configuration\dialog\about_info.h" />
+    <ClInclude Include="src\d2gi\configuration\dialog\dialog.h" />
+    <ClInclude Include="src\d2gi\configuration\dialog\hooks_settings.h" />
+    <ClInclude Include="src\d2gi\configuration\dialog\screenshots_settings.h" />
+    <ClInclude Include="src\d2gi\configuration\dialog\string_registry.h" />
+    <ClInclude Include="src\d2gi\configuration\dialog\tab.h" />
+    <ClInclude Include="src\d2gi\configuration\dialog\textures_settings.h" />
+    <ClInclude Include="src\d2gi\configuration\dialog\video_settings.h" />
     <ClInclude Include="src\d2gi\CPatch\CPatch.h" />
     <ClInclude Include="src\d2gi\d2gi.h" />
     <ClInclude Include="src\d2gi\d2gi_backbuf_surf.h" />
@@ -164,7 +193,6 @@
     <ClInclude Include="src\d2gi\d2gi_blitter_vs.h" />
     <ClInclude Include="src\d2gi\d2gi_buffer_container.h" />
     <ClInclude Include="src\d2gi\d2gi_common.h" />
-    <ClInclude Include="src\d2gi\d2gi_config.h" />
     <ClInclude Include="src\d2gi\d2gi_container.h" />
     <ClInclude Include="src\d2gi\d2gi_ddraw.h" />
     <ClInclude Include="src\d2gi\d2gi_device.h" />
@@ -185,6 +213,14 @@
     <ClInclude Include="src\d2gi\d2gi_texture.h" />
     <ClInclude Include="src\d2gi\d2gi_vb_container.h" />
     <ClInclude Include="src\d2gi\d2gi_zbuf_surf.h" />
+    <ClInclude Include="src\d2gi\file\path_resolver.h" />
+    <ClInclude Include="src\d2gi\launcher.h" />
+    <ClInclude Include="src\d2gi\localization\language.h" />
+    <ClInclude Include="src\d2gi\string\null_delimited_string_reader.h" />
+    <ClInclude Include="src\d2gi\string\operator.h" />
+    <ClInclude Include="src\d2gi\string\tstring.h" />
+    <ClInclude Include="src\d2gi\window_mode.h" />
+    <ClInclude Include="src\d2gi\file\image_format.h" />
     <ClInclude Include="src\d2gi\Utils\Facade.hpp" />
     <ClInclude Include="src\d2gi\Utils\MemoryMgr.h" />
     <ClInclude Include="src\d2gi\Utils\Patterns.h" />
@@ -195,6 +231,7 @@
     <ClInclude Include="src\ddraw\dd_ddraw.h" />
     <ClInclude Include="src\ddraw\dd_palette.h" />
     <ClInclude Include="src\ddraw\dd_surface.h" />
+    <ClInclude Include="res\resource.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="src\d2gi\shaders\d2gi_blitter_ps.hlsl">
@@ -221,6 +258,18 @@
       <VariableName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">g_MinimapVS</VariableName>
       <VariableName Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">g_MinimapVS</VariableName>
     </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="res\d2gi.rc" />
+    <ResourceCompile Include="res\resource.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\flag_rf.ico" />
+    <Image Include="res\flag_uk.ico" />
+    <Image Include="res\settings.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="d2gi.manifest" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />

@@ -8,19 +8,6 @@
 #define T TEXT
 
 
-#ifndef D2GI_VERSION
-#define D2GI_VERSION T("UNDEFINED")
-#endif
-
-#ifndef D2GI_VERSION_STRING
-#define D2GI_VERSION_STRING D2GI_VERSION
-#endif
-
-#ifndef D2GI_REPOSITORY_URL
-#define D2GI_REPOSITORY_URL T("UNDEFINED")
-#endif
-
-
 #ifdef UNICODE
 #define ASCII_STR TEXT("%S")
 #else
