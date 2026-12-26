@@ -187,9 +187,9 @@ void CapabilitySynchronizer::SynchronizeConfigurationWithDisplayModeCapabilities
     } else if (!settings.IsRefreshRateAuto()) {
         auto refresh_rate_difference = GetDifferenceToClosestRefreshRate(suitable_display_modes, settings.refresh_rate);
         if (!refresh_rate_difference.has_value()) {
-            Logger::Warning(TEXT("Requested refresh rate for %ux%u can be only default, switching to auto mode"), width, height);
+            Logger::Warning(TEXT("Refresh rate for %ux%u can be only default, switching to auto mode"), width, height);
             settings.SetAutoRefreshRate();
-        } if (refresh_rate_difference.value() != 0) {
+        } else if (refresh_rate_difference.value() != 0) {
             settings.refresh_rate += refresh_rate_difference.value();
             Logger::Warning(TEXT("Requested refresh rate for %ux%u is not supported by system, setting it to closest (%u Hz)"),
                             width, height, settings.refresh_rate);

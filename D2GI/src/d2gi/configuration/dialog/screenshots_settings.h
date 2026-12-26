@@ -7,6 +7,7 @@
 
 #include "d2gi/configuration/dialog/dialog.h"
 #include "d2gi/configuration/dialog/tab.h"
+
 namespace d2gi::configuration::dialog {
 
 class ScreenshotsSettings : public Tab {

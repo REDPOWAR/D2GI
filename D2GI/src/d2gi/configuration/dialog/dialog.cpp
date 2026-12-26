@@ -39,6 +39,13 @@ Dialog::Dialog(Configuration& configuration, CapabilitySynchronizer& capability_
 
     small_settings_icon_ = reinterpret_cast<HICON>(LoadImage(application_module_instance_, MAKEINTRESOURCE(IDI_SETTINGS), IMAGE_ICON,
                                                              GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0));
+
+    INITCOMMONCONTROLSEX initializing_controls;
+    ZeroMemory(&initializing_controls, sizeof(initializing_controls));
+    initializing_controls.dwSize = sizeof(initializing_controls);
+    initializing_controls.dwICC = ICC_STANDARD_CLASSES | ICC_TAB_CLASSES | ICC_LINK_CLASS;
+
+    InitCommonControlsEx(&initializing_controls);
 }
 
 Dialog::~Dialog() {
@@ -50,9 +57,19 @@ Dialog::~Dialog() {
 }
 
 void Dialog::Show() {
-    auto thread = CreateThread(nullptr, 0, RunThread, this, 0, nullptr);
-    WaitForSingleObject(thread, INFINITE);
-    CloseHandle(thread);
+    auto parent_window = GetActiveWindow();
+
+    WNDPROC original_message_handler = nullptr;
+    if (parent_window != nullptr) {
+        original_message_handler = reinterpret_cast<WNDPROC>(GetWindowLong(parent_window, GWL_WNDPROC));
+        SetWindowLong(parent_window, GWL_WNDPROC, reinterpret_cast<LONG>(DefWindowProc));
+    }
+
+    DialogBoxParam(application_module_instance_, MAKEINTRESOURCE(IDD_CONFIGURATION), parent_window, HandleMessage,
+                   reinterpret_cast<LPARAM>(this));
+
+    if (original_message_handler != nullptr)
+        SetWindowLong(parent_window, GWL_WNDPROC, reinterpret_cast<LONG>(original_message_handler));
 }
 
 void Dialog::InitializeWindow(HWND window) {
@@ -163,7 +180,7 @@ HINSTANCE Dialog::GetCurrentModuleInstance() {
     HMODULE module_handle;
 
     if (!GetModuleHandleEx(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                           reinterpret_cast<LPWSTR>(GetCurrentModuleInstance), &module_handle)) {
+                           reinterpret_cast<LPTSTR>(GetCurrentModuleInstance), &module_handle)) {
         return nullptr;
     }
 
@@ -207,15 +224,6 @@ INT_PTR CALLBACK Dialog::HandleMessage(HWND window, UINT message, WPARAM wparam,
     }
 
     return false;
-}
-
-DWORD WINAPI Dialog::RunThread(LPVOID context) {
-    auto dialog = reinterpret_cast<Dialog*>(context);
-
-    DialogBoxParam(dialog->application_module_instance_, MAKEINTRESOURCE(IDD_CONFIGURATION), nullptr, HandleMessage,
-                   reinterpret_cast<LPARAM>(dialog));
-
-    return 0;
 }
 
 }

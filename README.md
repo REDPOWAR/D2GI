@@ -18,7 +18,6 @@
 * An option to enable Anisotropic Filtering
 * Support for Multisample Anti-Aliasing (MSAA)
 * Compatibility with multiple game versions (see **Requirements** section below)
-* Compatibility with [SEMod 1.2](https://vk.com/rnr_mods?w=page-157113673_53889819)
 * Fixes performance issue in 8.2 game version (reverts one of 8.2 patch changes that ruins it)
 * Smooth minimap scrolling
 * Works stable, without freezes or crashes
@@ -30,6 +29,7 @@ If you are looking for some game logic fixes (e.g. fix for extremely annoying bu
 
 * GPU with shaders 2.0 or higher
 * Any game version of:
+  * Steam version
   * King of the Road 1.3 (international release)
   * 6.6 - 8.2 (Russian releases)
   * Kelyje 2 (Lithuanian release)
@@ -46,21 +46,27 @@ You need to unzip the files into a game folder.
 
 ### Settings
 
-The `d2gi.ini` file has the following settings.
+The `d2gi.ini` file has the following settings.  
+`CONFIGURATOR` section:
+* `EnableOnGameStartup` - Show settings window on each game launch or don't (`1` and `0` accordingly)
+* `Language` - Language of settings window (`en` - English, `ru` - Russian)
+
 `VIDEO` section:
+* `WindowMode` - Window mode. Possible values: `windowed`, `borderless`, `fullscreen`.
 * `Width` - Screen width like `1920` (`0` - auto)
 * `Height` - Screen height like `1080` (`0` - auto)
-* `WindowMode` - Window mode. Possible values: `windowed`, `borderless`, `fullscreen`.
+* `RefreshRate` - Display refresh rate, Hz (`0` - auto), works only for fullscreen mode
 * `EnableVSync` - Turn vertical sync on or off (`1` and `0` accordingly)
 * `FixAlpha`- Turn correction of background rendering of translucent objects on or off (`1` and `0` accordingly)
 * `AnisotropyLevel` - Force Anisotropic Filtering on textures to sharpen surfaces viewed at a steep angle, like the roads or terrain (`1` to `16`)
 * `MSAALevel` - Multisample Anti-Aliasing level (`0` - off, `2` to `16`, `max` maximum supported)
-* `AllCoresAffinity` - Patch 8.2 forces all threads to a single core, ruining performance. Setting this option to 1 reverts this change.
+* `FrameLimit` - max FPS (`0` - unlimited)
 
 `HOOKS` section:
 * `EnableHooks` - Enable game functions hooking (projection matrix correction with any aspect ratio)
 * `EnableUIFix` - Enable GUI functions hooking (improves the appearance of game menus when using wide screen resolutions).
 * `EnableMirrorsFix` - Enable side mirrors position adjustment for wide screens (it may work better or worse depending on vehicle you are using)
+* `AllCoresAffinity` - Patch 8.2 forces all threads to a single core, ruining performance. Setting this option to 1 reverts this change.
 
 `SCREENSHOTS` section:
 * `SavePath` - Path to the folder where screenshots will be saved

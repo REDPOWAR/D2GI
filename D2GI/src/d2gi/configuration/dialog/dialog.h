@@ -39,7 +39,6 @@ class Dialog {
     void SetDefaults();
     HICON LoadButtonIcon(HINSTANCE module_instance, int icon_id);
     static HINSTANCE GetCurrentModuleInstance();
-    static DWORD WINAPI RunThread(LPVOID context);
     static INT_PTR CALLBACK HandleMessage(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
     HINSTANCE application_module_instance_;

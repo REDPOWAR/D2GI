@@ -27,7 +27,7 @@ string PathResolver::GetWorkingDirectoryPath() {
 }
 
 string PathResolver::GetWorkingDirectoryFilePath(const string& subpath) {
-    return GetWorkingDirectoryPath() += subpath;
+    return GetWorkingDirectoryPath() + subpath;
 }
 
 }

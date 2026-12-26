@@ -32,7 +32,7 @@ using StringOperator = d2gi::string::Operator;
 using d2gi::string::NullDelimitedStringReader;
 
 static constexpr size_t DefaultStringOptionSize = 256;
-static constexpr size_t DefaultTextBuffernSize = 32767;
+static constexpr size_t DefaultTextBufferSize = 32767;
 
 static constexpr string_view ConfigurationFileName = "\\d2gi.ini";
 
@@ -53,7 +53,7 @@ static constexpr TCHAR* EnableVsyncOptionName = TEXT("EnableVSync");
 static constexpr TCHAR* FixAlphaOptionName = TEXT("FixAlpha");
 static constexpr TCHAR* FrameLimitOptionName = TEXT("FrameLimit");
 static constexpr Configuration::VideoSettings DefaultVideoSettings{WindowMode::Borderless, 0, 0, 0,
-                                                                   16, 0, true, true, 60};
+                                                                   16, 0, true, true, 0};
 
 static constexpr TCHAR* HooksSectionName = TEXT("HOOKS");
 static constexpr TCHAR* EnableHooksOptionName = TEXT("EnableHooks");
@@ -222,7 +222,7 @@ ImageFormat Configuration::ReadImageFormat(const TCHAR* section_name, const TCHA
 }
 
 vector<string> Configuration::ReadSection(const TCHAR* section_name, const vector<string>& default_value) {
-    Tstring text_buffer(DefaultTextBuffernSize);
+    Tstring text_buffer(DefaultTextBufferSize);
 
     while (GetPrivateProfileSectionNames(text_buffer.data(), text_buffer.size(), file_path_.data()) == (text_buffer.size() - 2))
         text_buffer.resize(2 * text_buffer.size());

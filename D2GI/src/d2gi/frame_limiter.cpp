@@ -4,7 +4,6 @@
 #include <windows.h>
 
 #include <chrono>
-#include <thread>
 
 namespace d2gi {
 
@@ -13,8 +12,6 @@ using std::chrono::steady_clock;
 using std::chrono::nanoseconds;
 using std::chrono::milliseconds;
 using std::chrono::duration_cast;
-using std::this_thread::sleep_until;
-using std::this_thread::yield;
 
 static constexpr unsigned int SchedulerPeriodMilliseconds = 1;
 
@@ -49,13 +46,17 @@ void FrameLimiter::Limit() {
     if (!IsEnabled())
         return;
 
+    auto current_time = steady_clock::now();
     auto current_frame_sleep_end_time = last_frame_time_ + frame_sleep_time_;
-    if (steady_clock::now() < current_frame_sleep_end_time)
-        sleep_until(current_frame_sleep_end_time);
+    if (current_time < current_frame_sleep_end_time) {
+        auto time_to_sleep = current_frame_sleep_end_time - current_time;
+        if (time_to_sleep >= 1ms)
+            Sleep(static_cast<DWORD>(duration_cast<milliseconds>(time_to_sleep).count()));
+    }
 
     auto current_frame_end_time = last_frame_time_ + frame_time_;
     while (steady_clock::now() < current_frame_end_time)
-        yield();
+        YieldProcessor();
 
     last_frame_time_ = steady_clock::now();
 }

@@ -29,7 +29,7 @@ bool Operator::AreStringsEqualIgnoringCase(const TCHAR* string_a, const TCHAR* s
 
 Tstring Operator::ConvertToTstring(const string& string) {
     if (string.empty())
-        return Tstring();
+        return Tstring(1, 0);
 
 #ifdef _UNICODE
     auto required_buffer_length = MultiByteToWideChar(CP_UTF8, 0, string.c_str(), string.size(), nullptr, 0);
