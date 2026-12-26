@@ -42,12 +42,16 @@ class VideoSettings : public Tab {
     void RefreshDisplayModeSelector();
     void RefreshDisplayModeDependentControls();
     void RefreshAntialiasingLevelSelector();
+    void RefreshFrameLimitSelector();
+    void RefreshFrameLimitDependentControls();
     WindowMode GetSelectedWindowMode();
     DisplayMode GetSelectedDisplayMode();
     bool IsSelectedDisplayModeManual();
     DisplayMode* GetResolutionSelectorCurrentData();
     unsigned int GetSelectedAnisotropyLevel();
     int GetSelectedMsaaLevel();
+    unsigned int GetSelectedFrameLimit();
+    bool IsSelectedFrameLimitManual();
     Tstring GetDisplayModeTitle(const DisplayMode& mode, bool is_for_fullscreen, const StringSet& string_set);
     optional<size_t> FindDisplayMode(const DisplayMode& mode, const vector<DisplayMode>& mode_list, bool is_refresh_rate_involved);
     bool AdjustResolutionSelectorDropdown();
@@ -61,6 +65,11 @@ class VideoSettings : public Tab {
     HWND resolution_width_editor_;
     HWND resolution_x_label_;
     HWND resolution_height_editor_;
+
+    HWND frame_rate_group_;
+    HWND frame_limit_selector_combobox_;
+    HWND frame_limit_editor_;
+    HWND frame_limit_fps_label_;
 
     HWND anisotropy_group_;
     HWND anisotropy_level_combobox_;

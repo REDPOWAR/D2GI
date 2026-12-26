@@ -15,6 +15,7 @@
 
 #include "d2gi/configuration/configuration.h"
 #include "d2gi/configuration/capability_synchronizer.h"
+#include "d2gi/frame_limiter.h"
 
 #include <wrl/client.h>
 
@@ -43,6 +44,7 @@ class D2GI {
     using IDirect3D9 = D3D9::IDirect3D9;
     using Configuration = d2gi::configuration::Configuration;
     using CapabilitySynchronizer = d2gi::configuration::CapabilitySynchronizer;
+    using FrameLimiter = d2gi::FrameLimiter;
 
     // Scoped Begin/EndScene for internal use (+ minimap)
     class SceneScope
@@ -148,6 +150,8 @@ class D2GI {
 
     Configuration configuration_;
     CapabilitySynchronizer capability_synchronizer_;
+
+    FrameLimiter frame_limiter_;
 
     // Object ownership is inverted here - D2GIDirectDraw owns the outer D2GI,
     // so DO NOT touch m_pDirectDrawProxy from D2GI's destructor!

@@ -32,10 +32,12 @@ class StringRegistry {
         const TCHAR* manually;
         const TCHAR* disabled;
         const TCHAR* maximum;
+        const TCHAR* unlimited;
 
         const TCHAR* window_mode;
         const TCHAR* vsync;
         const TCHAR* resolution;
+        const TCHAR* frame_rate;
         const TCHAR* anisotropy;
         const TCHAR* antialiasing;
         const TCHAR* alpha_fix;

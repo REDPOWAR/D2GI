@@ -81,6 +81,8 @@ void D2GI::Initialize(bool is_first_time) {
 
     capability_synchronizer_.ResolveConfigurationAutoValues(configuration_);
 
+    frame_limiter_.SetLimit(configuration_.GetVideoSettings().frame_limit);
+
     if (is_first_time)
         D2GIHookInjector::InjectHooks(configuration_);
 }
@@ -798,6 +800,8 @@ VOID D2GI::Present()
     {
         m_pDev->BeginScene();
     }
+
+    frame_limiter_.Limit();
 }
 
 

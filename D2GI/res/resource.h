@@ -16,8 +16,10 @@
 #define IDC_ABOUT                       1003
 #define IDC_SETTINGS_TABS               1004
 #define IDC_WINDOW_MODE                 1005
+#define IDC_FRAME_LIMIT_SELECTOR        1006
 #define IDC_WINDOW_MODE_GROUP           1007
 #define IDC_RESOLUTION_GROUP            1008
+#define IDC_FRAME_RATE_GROUP            1009
 #define IDC_RESOLUTION_SELECTOR         1010
 #define IDC_RESOLUTION_WIDTH            1011
 #define IDC_RESOLUTION_HEIGHT           1012
@@ -33,8 +35,10 @@
 #define IDC_SCREENSHOTS_PATH_GROUP      1019
 #define IDC_SCREENSHOTS_PATH            1020
 #define IDC_ARE_MIRROR_FIXES_ENABLED    1020
+#define IDC_FRAME_LIMIT                 1020
 #define IDC_IS_CORE_AFFINITY_HOOK_ENABLED 1021
 #define IDC_SCREENSHOT_FORMAT_GROUP     1021
+#define IDC_FPS_LABEL                   1021
 #define IDC_SCREENSHOT_FORMAT           1022
 #define IDC_SCREENSHOTS_PATH_SELECTOR   1023
 #define IDC_TEXTURE_OVERRIDES_GROUP     1024

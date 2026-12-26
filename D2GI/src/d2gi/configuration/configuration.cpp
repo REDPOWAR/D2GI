@@ -51,8 +51,9 @@ static constexpr TCHAR* AnisotropyLevelOptionName = TEXT("AnisotropyLevel");
 static constexpr TCHAR* MsaaLevelOptionName = TEXT("MSAALevel");
 static constexpr TCHAR* EnableVsyncOptionName = TEXT("EnableVSync");
 static constexpr TCHAR* FixAlphaOptionName = TEXT("FixAlpha");
+static constexpr TCHAR* FrameLimitOptionName = TEXT("FrameLimit");
 static constexpr Configuration::VideoSettings DefaultVideoSettings{WindowMode::Borderless, 0, 0, 0,
-                                                                   16, 0, true, true};
+                                                                   16, 0, true, true, 60};
 
 static constexpr TCHAR* HooksSectionName = TEXT("HOOKS");
 static constexpr TCHAR* EnableHooksOptionName = TEXT("EnableHooks");
@@ -103,6 +104,7 @@ void Configuration::LoadFromFile() {
     video_settings_.anisotropy_level = ReadUnsignedInteger(VideoSectionName, AnisotropyLevelOptionName, DefaultVideoSettings.anisotropy_level);
     video_settings_.is_vertical_sync_enabled = ReadBoolean(VideoSectionName, EnableVsyncOptionName, DefaultVideoSettings.is_vertical_sync_enabled);
     video_settings_.is_alpha_fix_enabled = ReadBoolean(VideoSectionName, FixAlphaOptionName, DefaultVideoSettings.is_alpha_fix_enabled);
+    video_settings_.frame_limit = ReadUnsignedInteger(VideoSectionName, FrameLimitOptionName, DefaultVideoSettings.frame_limit);
 
     if (StringOperator::AreStringsEqualIgnoringCase(string(MaxValueCode), ReadString(VideoSectionName, MsaaLevelOptionName, ""))) {
         video_settings_.SetMaxMsaaLevel();
@@ -133,6 +135,7 @@ void Configuration::SaveToFile() {
     WriteUnsignedInteger(VideoSectionName, AnisotropyLevelOptionName, video_settings_.anisotropy_level);
     WriteBoolean(VideoSectionName, EnableVsyncOptionName, video_settings_.is_vertical_sync_enabled);
     WriteBoolean(VideoSectionName, FixAlphaOptionName, video_settings_.is_alpha_fix_enabled);
+    WriteUnsignedInteger(VideoSectionName, FrameLimitOptionName, video_settings_.frame_limit);
     if (video_settings_.IsMsaaLevelMax()) {
         WriteString(VideoSectionName, MsaaLevelOptionName, string(MaxValueCode));
     } else {

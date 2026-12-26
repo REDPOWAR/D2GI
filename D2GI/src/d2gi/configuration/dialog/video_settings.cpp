@@ -42,6 +42,11 @@ VideoSettings::VideoSettings(Dialog& dialog, HWND tab_group) : Tab(dialog, tab_g
     resolution_x_label_ = GetDlgItem(tab_dialog_, IDC_X_LABEL);
     resolution_height_editor_ = GetDlgItem(tab_dialog_, IDC_RESOLUTION_HEIGHT);
 
+    frame_rate_group_ = GetDlgItem(tab_dialog_, IDC_FRAME_RATE_GROUP);
+    frame_limit_selector_combobox_ = GetDlgItem(tab_dialog_, IDC_FRAME_LIMIT_SELECTOR);
+    frame_limit_editor_ = GetDlgItem(tab_dialog_, IDC_FRAME_LIMIT);
+    frame_limit_fps_label_ = GetDlgItem(tab_dialog_, IDC_FPS_LABEL);
+
     anisotropy_group_ = GetDlgItem(tab_dialog_, IDC_ANISOTROPY_GROUP);
     anisotropy_level_combobox_ = GetDlgItem(tab_dialog_, IDC_ANISOTROPY_LEVEL);
 
@@ -84,6 +89,7 @@ void VideoSettings::LoadValuesFromConfiguration() {
 
     ComboBox_ResetContent(antialiasing_level_combobox_);
     ComboBox_ResetContent(anisotropy_level_combobox_);
+    ComboBox_ResetContent(frame_limit_selector_combobox_);
     ComboBox_ResetContent(resolution_selector_combobox_);
     ComboBox_ResetContent(window_mode_combobox_);
 
@@ -101,6 +107,8 @@ void VideoSettings::SaveValuesToConfiguration() {
     settings.height = display_mode.height;
     settings.refresh_rate = display_mode.refresh_rate;
 
+    settings.frame_limit = GetSelectedFrameLimit();
+
     settings.anisotropy_level = GetSelectedAnisotropyLevel();
     settings.msaa_level = GetSelectedMsaaLevel();
 
@@ -115,6 +123,7 @@ void VideoSettings::ApplyLocale() {
     SetWindowText(window_mode_group_, string_set.window_mode);
     SetWindowText(is_vsync_enabled_checkbox_, string_set.vsync);
     SetWindowText(resolution_group_, string_set.resolution);
+    SetWindowText(frame_rate_group_, string_set.frame_rate);
     SetWindowText(anisotropy_group_, string_set.anisotropy);
     SetWindowText(antialiasing_group_, string_set.antialiasing);
     SetWindowText(is_alpha_fix_enabled_checkbox_, string_set.alpha_fix);
@@ -134,6 +143,9 @@ bool VideoSettings::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
         } else if (control_id == IDC_RESOLUTION_SELECTOR && event_id == CBN_SELCHANGE) {
             RefreshDisplayModeDependentControls();
             return true;
+        } else if (control_id == IDC_FRAME_LIMIT_SELECTOR && event_id == CBN_SELCHANGE) {
+            RefreshFrameLimitDependentControls();
+            return true;
         }
     }
 
@@ -152,6 +164,8 @@ void VideoSettings::RefreshDynamicControls() {
     ComboBox_SetCurSel(window_mode_combobox_, current_window_mode);
 
     RefreshWindowModeDependentControls();
+
+    RefreshFrameLimitSelector();
 
     auto current_anisotropy_level = ComboBox_GetCount(anisotropy_level_combobox_) == 0 ? settings.anisotropy_level : GetSelectedAnisotropyLevel();
 
@@ -216,6 +230,43 @@ void VideoSettings::RefreshDisplayModeDependentControls() {
     ShowWindow(resolution_height_editor_, is_resolution_manual ? SW_SHOW : SW_HIDE);
 }
 
+void VideoSettings::RefreshFrameLimitSelector() {
+    static constexpr unsigned int DefaultFrameLimits[]{0, 60};
+
+    auto& settings = dialog_.GetConfiguration().GetVideoSettings();
+
+    auto current_limit = ComboBox_GetCount(frame_limit_selector_combobox_) == 0 ? settings.frame_limit : GetSelectedFrameLimit();
+
+    auto& string_set = GetCurrentLocaleStringSet();
+
+    int current_limit_index = 0;
+    ComboBox_ResetContent(frame_limit_selector_combobox_);
+    ComboBox_AddString(frame_limit_selector_combobox_, string_set.manually);
+    for (auto limit : DefaultFrameLimits) {
+        auto limit_index = ComboBox_GetCount(frame_limit_selector_combobox_);
+        if (limit == current_limit)
+            current_limit_index = limit_index;
+
+        ComboBox_AddString(frame_limit_selector_combobox_,
+                           limit == 0 ? string_set.unlimited : StringOperator::ConvertToTstring(to_string(limit) + " FPS").data());
+        ComboBox_SetItemData(frame_limit_selector_combobox_, limit_index, limit);
+    }
+
+    ComboBox_SetCurSel(frame_limit_selector_combobox_, current_limit_index);
+
+    if (IsSelectedFrameLimitManual())
+        SetDlgItemInt(tab_dialog_, IDC_FRAME_LIMIT, current_limit, false);
+
+    RefreshFrameLimitDependentControls();
+}
+
+void VideoSettings::RefreshFrameLimitDependentControls() {
+    bool is_frame_limit_manual = IsSelectedFrameLimitManual();
+
+    ShowWindow(frame_limit_editor_, is_frame_limit_manual ? SW_SHOW : SW_HIDE);
+    ShowWindow(frame_limit_fps_label_, is_frame_limit_manual ? SW_SHOW : SW_HIDE);
+}
+
 void VideoSettings::RefreshAntialiasingLevelSelector() {
     auto& settings = dialog_.GetConfiguration().GetVideoSettings();
     auto& capability_synchronizer = dialog_.GetCapabilitySynchronizer();
@@ -278,6 +329,22 @@ VideoSettings::DisplayMode VideoSettings::GetSelectedDisplayMode() {
         height = 0;
 
     return {width, height, 0};
+}
+
+bool VideoSettings::IsSelectedFrameLimitManual() {
+    return ComboBox_GetCurSel(frame_limit_selector_combobox_) == 0;
+}
+
+unsigned int VideoSettings::GetSelectedFrameLimit() {
+    if (!IsSelectedFrameLimitManual())
+        return ComboBox_GetItemData(frame_limit_selector_combobox_, ComboBox_GetCurSel(frame_limit_selector_combobox_));
+
+    BOOL is_number_translated;
+    auto limit = GetDlgItemInt(tab_dialog_, IDC_FRAME_LIMIT, &is_number_translated, false);
+    if (!is_number_translated)
+        limit = 0;
+
+    return limit;
 }
 
 unsigned int VideoSettings::GetSelectedAnisotropyLevel() {

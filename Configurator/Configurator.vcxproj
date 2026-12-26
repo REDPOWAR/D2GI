@@ -39,7 +39,13 @@
     <Manifest Include="..\D2GI\d2gi.manifest" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\D2GI\res\resource.h" />
     <ClInclude Include="configurator.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\D2GI\res\flag_rf.ico" />
+    <Image Include="..\D2GI\res\flag_uk.ico" />
+    <Image Include="..\D2GI\res\settings.ico" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

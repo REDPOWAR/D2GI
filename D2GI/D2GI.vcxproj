@@ -65,7 +65,7 @@
     </ClCompile>
     <Link>
       <ModuleDefinitionFile>d2gi.def</ModuleDefinitionFile>
-      <AdditionalDependencies>uxtheme.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>winmm.lib;uxtheme.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PreBuildEvent />
     <PostBuildEvent>
@@ -96,7 +96,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <ModuleDefinitionFile>d2gi.def</ModuleDefinitionFile>
-      <AdditionalDependencies>uxtheme.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>winmm.lib;uxtheme.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PreBuildEvent />
     <PostBuildEvent>
@@ -154,6 +154,7 @@
     <ClCompile Include="src\d2gi\d2gi_vb_container.cpp" />
     <ClCompile Include="src\d2gi\d2gi_zbuf_surf.cpp" />
     <ClCompile Include="src\d2gi\file\path_resolver.cpp" />
+    <ClCompile Include="src\d2gi\frame_limiter.cpp" />
     <ClCompile Include="src\d2gi\launcher.cpp" />
     <ClCompile Include="src\d2gi\ScreenGrab\ScreenGrab9.cpp" />
     <ClCompile Include="src\d2gi\string\operator.cpp" />
@@ -214,6 +215,7 @@
     <ClInclude Include="src\d2gi\d2gi_vb_container.h" />
     <ClInclude Include="src\d2gi\d2gi_zbuf_surf.h" />
     <ClInclude Include="src\d2gi\file\path_resolver.h" />
+    <ClInclude Include="src\d2gi\frame_limiter.h" />
     <ClInclude Include="src\d2gi\launcher.h" />
     <ClInclude Include="src\d2gi\localization\language.h" />
     <ClInclude Include="src\d2gi\string\null_delimited_string_reader.h" />

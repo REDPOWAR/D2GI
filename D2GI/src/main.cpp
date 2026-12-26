@@ -4,8 +4,6 @@
 #include "d2gi/d2gi.h"
 #include "d2gi/launcher.h"
 
-#include "resource.h"
-
 #define EXPORT extern "C"
 
 using d2gi::Launcher;

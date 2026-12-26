@@ -50,6 +50,7 @@ class Configuration {
         int msaa_level;
         bool is_vertical_sync_enabled;
         bool is_alpha_fix_enabled;
+        unsigned int frame_limit;
     };
 
     struct HooksSettings {
