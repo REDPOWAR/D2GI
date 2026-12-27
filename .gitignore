@@ -2,4 +2,6 @@
 Debug/
 Release/
 *.vcxproj.user
+*.vcxproj.filters
+*.aps
 /D2GI/src/d2gi/shaders/*.h

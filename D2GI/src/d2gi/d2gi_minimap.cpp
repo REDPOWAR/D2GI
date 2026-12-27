@@ -129,7 +129,7 @@ void D2GIMinimapRenderer::Flush()
 			m_DrawSetup = true;
 		}
 
-		const DWORD MaxPrimitiveCount = GetD2GI()->GetMaxPrimitiveCount();
+		const DWORD MaxPrimitiveCount = GetD2GI()->GetCapabilitySynchronizer().GetMaxPrimitiveCount();
 		DWORD PrimitiveCount = m_NumVertices / 2;
 		DWORD StartVertex = 0;
 		while (PrimitiveCount > MaxPrimitiveCount)
